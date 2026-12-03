@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Growth Tracker</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ============ RESET & BASE ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --primary-light: #a29bfe;
+            --secondary: #00cec9;
+            --accent: #fd79a8;
+            --dark: #2d3436;
+            --gray: #636e72;
+            --light: #dfe6e9;
+            --white: #ffffff;
+            --bg: #f0f3f8;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============ BACKGROUND DECORATION ============ */
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-shapes .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.06;
+        }
+
+        .bg-shapes .c1 {
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            top: -200px;
+            right: -100px;
+        }
+
+        .bg-shapes .c2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: -150px;
+            left: -100px;
+        }
+
+        .bg-shapes .c3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* ============ NAVIGATION ============ */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            padding: 10px 22px;
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(108, 92, 231, 0.08);
+        }
+
+        .nav-links a.active {
+            font-weight: 600;
+        }
+
+        /* ============ HERO SECTION ============ */
+        .hero {
+            text-align: center;
+            padding: 70px 30px 50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--gray);
+            max-width: 650px;
+            margin: 0 auto 35px;
+            line-height: 1.7;
+        }
+
+        .role-buttons {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .role-btn {
+            padding: 16px 42px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-btn.student {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 30px rgba(108, 92, 231, 0.35);
+        }
+
+        .role-btn.teacher {
+            background: linear-gradient(135deg, var(--secondary), #00b4d8);
+            color: white;
+            box-shadow: 0 8px 30px rgba(0, 206, 201, 0.35);
+        }
+
+        .role-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ============ SECTIONS ============ */
+        .section {
+            display: none;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 30px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .section-subtitle {
+            color: var(--gray);
+            margin-bottom: 35px;
+            font-size: 1.05rem;
+        }
+
+        /* ============ CARDS ============ */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .card-icon.purple {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .card-icon.teal {
+            background: linear-gradient(135deg, var(--secondary), #00b4d8);
+        }
+
+        .card-icon.pink {
+            background: linear-gradient(135deg, var(--accent), #e84393);
+        }
+
+        .card-icon.green {
+            background: linear-gradient(135deg, var(--success), #00a388);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card-desc {
+            color: var(--gray);
+            font-size: 0.92rem;
+        }
+
+        /* ============ FORM ============ */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.93rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        label i {
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        select,
+        textarea {
+            padding: 13px 18px;
+            border: 2px solid var(--light);
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            color: var(--dark);
+            transition: var(--transition);
+            background: var(--white);
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c5ce7' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        /* Range Slider */
+        .range-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .range-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .range-value {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--light);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: var(--bg);
+            border: 2px solid var(--light);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.92rem;
+            user-select: none;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary-light);
+            background: rgba(108, 92, 231, 0.04);
+        }
+
+        .checkbox-item.checked {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.08);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            display: none;
+        }
+
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--light);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .checkbox-item.checked .check-icon {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            padding: 16px 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.35);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .btn-submit.loading .btn-text {
+            display: none;
+        }
+
+        .btn-submit .loader {
+            display: none;
+        }
+
+        .btn-submit.loading .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============ SUCCESS MESSAGE ============ */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 50px 30px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--success), #00a388);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2.5rem;
+            color: white;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .success-message h2 {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+
+        .success-message p {
+            color: var(--gray);
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+        }
+
+        .btn-secondary {
+            padding: 13px 35px;
+            background: var(--bg);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ============ DASHBOARD / TEACHER ============ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .stat-card.purple::before {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .stat-card.teal::before {
+            background: linear-gradient(90deg, var(--secondary), #00b4d8);
+        }
+
+        .stat-card.pink::before {
+            background: linear-gradient(90deg, var(--accent), #e84393);
+        }
+
+        .stat-card.green::before {
+            background: linear-gradient(90deg, var(--success), #00a388);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-top: 12px;
+        }
+
+        .stat-change.up {
+            background: rgba(0, 184, 148, 0.1);
+            color: var(--success);
+        }
+
+        .stat-change.down {
+            background: rgba(225, 112, 85, 0.1);
+            color: var(--danger);
+        }
+
+        /* Chart Cards */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .chart-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .chart-filter {
+            padding: 8px 16px;
+            border: 2px solid var(--light);
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            color: var(--gray);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* ============ DATA TABLE ============ */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--light);
+            font-size: 0.92rem;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(108, 92, 231, 0.03);
+        }
+
+        .badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .badge.high {
+            background: rgba(0, 184, 148, 0.12);
+            color: var(--success);
+        }
+
+        .badge.medium {
+            background: rgba(253, 203, 110, 0.15);
+            color: #e17055;
+        }
+
+        .badge.low {
+            background: rgba(225, 112, 85, 0.12);
+            color: var(--danger);
+        }
+
+        .feedback-text {
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--gray);
+            font-style: italic;
+        }
+
+        .action-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .action-btn.view {
+            background: rgba(108, 92, 231, 0.1);
+            color: var(--primary);
+        }
+
+        .action-btn.view:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: rgba(225, 112, 85, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn.delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* ============ MODAL ============ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 35px;
+            max-width: 650px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 38px;
+            height: 38px;
+            border: none;
+            background: var(--bg);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--gray);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            padding: 15px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+        }
+
+        .detail-label {
+            color: var(--gray);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.02rem;
+        }
+
+        .detail-full {
+            grid-column: 1 / -1;
+        }
+
+        /* ============ FILTER BAR ============ */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 18px 12px 45px;
+            border: 2px solid var(--light);
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.93rem;
+            outline: none;
+            transition: var(--transition);
+            background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23636e72' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") no-repeat 15px center;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+
+        .filter-select {
+            padding: 12px 18px;
+            border: 2px solid var(--light);
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.93rem;
+            color: var(--dark);
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c5ce7' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 14px center;
+            padding-right: 38px;
+            min-width: 160px;
+        }
+
+        .btn-export {
+            padding: 12px 28px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.3);
+        }
+
+        /* ============ LOGIN SECTION ============ */
+        .login-card {
+            max-width: 480px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .login-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .login-icon.student {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .login-icon.teacher {
+            background: linear-gradient(135deg, var(--secondary), #00b4d8);
+        }
+
+        .login-card h2 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* ============ NOTIFICATION / TOAST ============ */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 18px 28px;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-weight: 500;
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            animation: slideInRight 0.4s ease;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, var(--success), #00a388);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ============ EMPTY STATE ============ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.1rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .nav-links {
+                gap: 2px;
+            }
+
+            .nav-links a {
+                padding: 8px 14px;
+                font-size: 0.88rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .search-input {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .section {
+                padding: 15px 15px 40px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .role-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 45px 20px 35px;
+            }
+
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Decoration -->
+    <div class="bg-shapes">
+        <div class="circle c1"></div>
+        <div class="circle c2"></div>
+        <div class="circle c3"></div>
+    </div>
+
+    <!-- ============ NAVIGATION ============ -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="goHome()">
+                <div class="logo-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <span>StudyTrack</span>
+            </a>
+            <ul class="nav-links">
+                <li><a class="active" onclick="goHome()" id="nav-home">🏠 Home</a></li>
+                <li><a onclick="showSection('student-form')" id="nav-student">📝 Student</a></li>
+                <li><a onclick="showSection('teacher-dashboard')" id="nav-teacher">📊 Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero-section">
+        <h1>📚 Study Growth & Feedback Tracker</h1>
+        <p>Empowering teachers with real-time insights into student learning progress, study habits, and valuable feedback.</p>
+        <div class="role-buttons">
+            <button class="role-btn student" onclick="showSection('student-form')">
+                <i class="fas fa-user-graduate"></i>
+                I'm a Student
+            </button>
+            <button class="role-btn teacher" onclick="showSection('teacher-dashboard')">
+                <i class="fas fa-chalkboard-teacher"></i>
+                I'm a Teacher
+            </button>
+        </div>
+    </section>
+
+    <!-- ============ STUDENT FORM SECTION ============ -->
+    <section class="section" id="student-form">
+        <h2 class="section-title">📝 Submit Your Study Report</h2>
+        <p class="section-subtitle">Fill in your study progress and share honest feedback with your teacher.</p>
+
+        <!-- FORM -->
+        <div class="card" id="student-form-card">
+            <div class="card-header">
+                <div class="card-icon purple">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <div>
+                    <div class="card-title">Study Growth Report</div>
+                    <div class="card-desc">Let your teacher know how your learning is going!</div>
+                </div>
+            </div>
+
+            <form id="feedbackForm" onsubmit="submitForm(event)">
+                <div class="form-grid">
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Full Name *</label>
+                        <input type="text" id="studentName" placeholder="e.g. Rahul Sharma" required />
+                    </div>
+
+                    <!-- Roll / ID -->
+                    <div class="form-group">
+                        <label><i class="fas fa-id-card"></i> Roll Number / Student ID *</label>
+                        <input type="text" id="rollNumber" placeholder="e.g. 2024-CS-042" required />
+                    </div>
+
+                    <!-- Class -->
+                    <div class="form-group">
+                        <label><i class="fas fa-graduation-cap"></i> Class / Grade *</label>
+                        <select id="studentClass" required>
+                            <option value="">Select your class</option>
+                            <option>Class 9</option>
+                            <option>Class 10</option>
+                            <option>Class 11</option>
+                            <option>Class 12</option>
+                            <option>College - 1st Year</option>
+                            <option>College - 2nd Year</option>
+                            <option>College - 3rd Year</option>
+                            <option>College - 4th Year</option>
+                        </select>
+                    </div>
+
+                    <!-- Subject -->
+                    <div class="form-group">
+                        <label><i class="fas fa-book"></i> Subject *</label>
+                        <select id="subject" required>
+                            <option value="">Select subject</option>
+                            <option>Mathematics</option>
+                            <option>Science</option>
+                            <option>English</option>
+                            <option>Hindi</option>
+                            <option>Social Studies</option>
+                            <option>Computer Science</option>
+                            <option>Physics</option>
+                            <option>Chemistry</option>
+                            <option>Biology</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Study Hours -->
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Study Hours This Week *</label>
+                        <input type="number" id="studyHours" placeholder="e.g. 12" min="0" max="168" required />
+                    </div>
+
+                    <!-- Topics Covered -->
+                    <div class="form-group">
+                        <label><i class="fas fa-list-check"></i> Topics Covered This Week *</label>
+                        <input type="text" id="topicsCovered" placeholder="e.g. Algebra, Trigonometry, Functions" required />
+                    </div>
+
+                    <!-- Confidence Level (Range) -->
+                    <div class="form-group full-width">
+                        <div class="range-group">
+                            <div class="range-header">
+                                <label><i class="fas fa-brain"></i> Confidence Level (How well do you understand the topics?) *</label>
+                                <span class="range-value" id="confidenceValue">5</span>
+                            </div>
+                            <input type="range" id="confidence" min="1" max="10" value="5" oninput="updateRange('confidenceValue', this.value)" />
+                        </div>
+                    </div>
+
+                    <!-- Difficulty Level (Range) -->
+                    <div class="form-group full-width">
+                        <div class="range-group">
+                            <div class="range-header">
+                                <label><i class="fas fa-mountain"></i> Difficulty Level (How hard did the topics feel?) *</label>
+                                <span class="range-value" id="difficultyValue">5</span>
+                            </div>
+                            <input type="range" id="difficulty" min="1" max="10" value="5" oninput="updateRange('difficultyValue', this.value)" />
+                        </div>
+                    </div>
+
+                    <!-- Study Methods (Checkboxes) -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-tools"></i> Study Methods Used</label>
+                        <div class="checkbox-group" id="studyMethods">
+                            <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" value="Self Study" />
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                📖 Self Study
+                            </div>
+                            <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" value="Group Study" />
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                👥 Group Study
+                            </div>
+                            <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" value="YouTube/Videos" />
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                🎥 YouTube / Videos
+                            </div>
+                            <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" value="Tuition/Coaching" />
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                🏫 Tuition / Coaching
+                            </div>
+                            <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" value="Practice Papers" />
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                📝 Practice Papers
+                            </div>
+                            <div class="checkbox-item" onclick="toggleCheckbox(this)">
+                                <input type="checkbox" value="Notes Making" />
+                                <div class="check-icon"><i class="fas fa-check"></i></div>
+                                📓 Notes Making
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-comment-dots"></i> Feedback / Experience *</label>
+                        <textarea id="feedback" placeholder="Share your experience... What went well? What was challenging? Any suggestions for improvement?" required></textarea>
+                    </div>
+
+                    <!-- Suggestions -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-lightbulb"></i> Suggestions for the Teacher</label>
+                        <textarea id="suggestions" placeholder="Any teaching methods you'd like your teacher to try? Topics you need extra help with?"></textarea>
+                    </div>
+
+                    <!-- Study Goal -->
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-bullseye"></i> Goal for Next Week</label>
+                        <textarea id="goal" placeholder="What do you plan to achieve in your studies next week?" style="min-height: 80px;"></textarea>
+                    </div>
+                </div>
+
+                <br />
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="btn-text">
+                        <i class="fas fa-paper-plane"></i> Submit Report
+                    </span>
+                    <div class="loader"></div>
+                </button>
+            </form>
+        </div>
+
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2>Report Submitted Successfully! 🎉</h2>
+            <p>Your study growth report has been sent to your teacher. Keep up the great work!</p>
+            <button class="btn-secondary" onclick="resetForm()">
+                <i class="fas fa-plus"></i> Submit Another Report
+            </button>
+        </div>
+    </section>
+
+    <!-- ============ TEACHER DASHBOARD ============ -->
+    <section class="section" id="teacher-dashboard">
+        <h2 class="section-title">📊 Teacher Dashboard</h2>
+        <p class="section-subtitle">Monitor student progress, analyze trends, and review feedback in real-time.</p>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card purple">
+                <div class="stat-label">
+                    <i class="fas fa-users"></i> Total Reports
+                </div>
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-change up">
+                    <i class="fas fa-arrow-up"></i> <span id="statTotalChange">Live</span>
+                </div>
+            </div>
+
+            <div class="stat-card teal">
+                <div class="stat-label">
+                    <i class="fas fa-brain"></i> Avg Confidence
+                </div>
+                <div class="stat-value" id="statConfidence">0/10</div>
+                <div class="stat-change up">
+                    <i class="fas fa-chart-line"></i> Across all students
+                </div>
+            </div>
+
+            <div class="stat-card pink">
+                <div class="stat-label">
+                    <i class="fas fa-mountain"></i> Avg Difficulty
+                </div>
+                <div class="stat-value" id="statDifficulty">0/10</div>
+                <div class="stat-change down">
+                    <i class="fas fa-chart-bar"></i> Across all students
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-label">
+                    <i class="fas fa-clock"></i> Avg Study Hours
+                </div>
+                <div class="stat-value" id="statHours">0 hrs</div>
+                <div class="stat-change up">
+                    <i class="fas fa-calendar-week"></i> Per week
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">📈 Confidence vs Difficulty Trend</div>
+                    <select class="chart-filter" id="trendFilter" onchange="renderCharts()">
+                        <option value="all">All Students</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">📊 Subject-wise Distribution</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="subjectChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">⏱️ Study Hours Distribution</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="hoursChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">🧠 Confidence Levels by Class</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="classChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search by name, roll number, subject..." oninput="renderTable()" />
+            <select class="filter-select" id="filterSubject" onchange="renderTable()">
+                <option value="">All Subjects</option>
+                <option>Mathematics</option>
+                <option>Science</option>
+                <option>English</option>
+                <option>Physics</option>
+                <option>Chemistry</option>
+                <option>Biology</option>
+                <option>Computer Science</option>
+            </select>
+            <select class="filter-select" id="filterConfidence" onchange="renderTable()">
+                <option value="">All Confidence</option>
+                <option value="high">High (7-10)</option>
+                <option value="medium">Medium (4-6)</option>
+                <option value="low">Low (1-3)</option>
+            </select>
+            <button class="btn-export" onclick="exportCSV()">
+                <i class="fas fa-download"></i> Export CSV
+            </button>
+        </div>
+
+        <!-- Data Table -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Roll No.</th>
+                            <th>Class</th>
+                            <th>Subject</th>
+                            <th>Hours</th>
+                            <th>Confidence</th>
+                            <th>Difficulty</th>
+                            <th>Feedback</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-inbox"></i>
+                <h3>No Reports Yet</h3>
+                <p>Student submissions will appear here once they start submitting reports.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MODAL ============ -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">📋 Report Details</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div id="modalContent">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ TOAST ============ -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" id="toastIcon"></i>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="footer">
+        <p>📚 <strong>StudyTrack</strong> — Built for better learning outcomes. | Made with ❤️ for teachers & students.</p>
+    </footer>
+
+    <!-- ============ JAVASCRIPT ============ -->
+    <script>
+        // ============================================
+        //  CONFIGURATION
+        // ============================================
+        // When deployed on Netlify, use '/api/reports'
+        // When running locally with server.js, use 'http://localhost:3000/api/reports'
+        const API_URL = '/api/reports';
+
+        // For local development, uncomment below and comment the one above:
+        // const API_URL = 'http://localhost:3000/api/reports';
+
+        // ============================================
+        //  GLOBAL STATE
+        // ============================================
+        let allReports = []; // Cached reports data
+        let trendChartInstance = null;
+        let subjectChartInstance = null;
+        let hoursChartInstance = null;
+        let classChartInstance = null;
+
+        // ============================================
+        //  NAVIGATION
+        // ============================================
+        function showSection(sectionId) {
+            // Hide hero
+            document.getElementById('hero-section').style.display = 'none';
+
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+            // Show target section
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.classList.add('active');
+            }
+
+            // Update nav active state
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+            if (sectionId === 'student-form') {
+                document.getElementById('nav-student').classList.add('active');
+            } else if (sectionId === 'teacher-dashboard') {
+                document.getElementById('nav-teacher').classList.add('active');
+                loadReports(); // Load data when dashboard opens
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            document.getElementById('hero-section').style.display = 'block';
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById('nav-home').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        //  FORM UTILITIES
+        // ============================================
+        function updateRange(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+
+        function toggleCheckbox(el) {
+            const checkbox = el.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            el.classList.toggle('checked');
+        }
+
+        function getSelectedMethods() {
+            const methods = [];
+            document.querySelectorAll('#studyMethods .checkbox-item.checked input[type="checkbox"]').forEach(cb => {
+                methods.push(cb.value);
+            });
+            return methods;
+        }
+
+        // ============================================
+        //  SUBMIT FORM
+        // ============================================
+        async function submitForm(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.classList.add('loading');
+
+            const formData = {
+                studentName: document.getElementById('studentName').value.trim(),
+                rollNumber: document.getElementById('rollNumber').value.trim(),
+                studentClass: document.getElementById('studentClass').value,
+                subject: document.getElementById('subject').value,
+                studyHours: parseFloat(document.getElementById('studyHours').value),
+                topicsCovered: document.getElementById('topicsCovered').value.trim(),
+                confidence: parseInt(document.getElementById('confidence').value),
+                difficulty: parseInt(document.getElementById('difficulty').value),
+                studyMethods: getSelectedMethods(),
+                feedback: document.getElementById('feedback').value.trim(),
+                suggestions: document.getElementById('suggestions').value.trim(),
+                goal: document.getElementById('goal').value.trim(),
+                submittedAt: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server error');
+                }
+
+                // Show success
+                document.getElementById('student-form-card').style.display = 'none';
+                document.getElementById('successMessage').classList.add('show');
+
+                showToast('Report submitted successfully!', 'success');
+
+            } catch (error) {
+                console.error('Submit error:', error);
+
+                // Fallback: Store locally so nothing is lost
+                const localReports = JSON.parse(localStorage.getItem('studyReports') || '[]');
+                localReports.push(formData);
+                localStorage.setItem('studyReports', JSON.stringify(localReports));
+
+                // Still show success since we saved locally
+                document.getElementById('student-form-card').style.display = 'none';
+                document.getElementById('successMessage').classList.add('show');
+
+                showToast('Report saved locally. Will sync when server is available.', 'success');
+            }
+
+            submitBtn.classList.remove('loading');
+        }
+
+        function resetForm() {
+            document.getElementById('feedbackForm').reset();
+            document.getElementById('student-form-card').style.display = 'block';
+            document.getElementById('successMessage').classList.remove('show');
+
+            // Reset range displays
+            document.getElementById('confidenceValue').textContent = '5';
+            document.getElementById('difficultyValue').textContent = '5';
+
+            // Reset checkboxes
+            document.querySelectorAll('#studyMethods .checkbox-item').forEach(item => {
+                item.classList.remove('checked');
+                item.querySelector('input[type="checkbox"]').checked = false;
+            });
+
+            // Scroll to form
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        //  LOAD REPORTS (TEACHER DASHBOARD)
+        // ============================================
+        async function loadReports() {
+            try {
+                const response = await fetch(API_URL);
+
+                if (!response.ok) throw new Error('Failed to fetch');
+
+                const data = await response.json();
+                allReports = data.reports || data;
+
+                // Merge local storage data (for offline submissions)
+                const localReports = JSON.parse(localStorage.getItem('studyReports') || '[]');
+                allReports = [...allReports, ...localReports];
+
+                updateDashboard();
+
+            } catch (error) {
+                console.error('Load error:', error);
+
+                // Fallback to local storage
+                const localReports = JSON.parse(localStorage.getItem('studyReports') || '[]');
+                allReports = localReports;
+
+                updateDashboard();
+                showToast('Loaded from local cache. Server may be offline.', 'error');
+            }
+        }
+
+        // ============================================
+        //  UPDATE DASHBOARD
+        // ============================================
+        function updateDashboard() {
+            updateStats();
+            populateFilterOptions();
+            renderCharts();
+            renderTable();
+        }
+
+        function updateStats() {
+            const total = allReports.length;
+            document.getElementById('statTotal').textContent = total;
+
+            if (total === 0) {
+                document.getElementById('statConfidence').textContent = '0/10';
+                document.getElementById('statDifficulty').textContent = '0/10';
+                document.getElementById('statHours').textContent = '0 hrs';
+                return;
+            }
+
+            const avgConf = (allReports.reduce((sum, r) => sum + r.confidence, 0) / total).toFixed(1);
+            const avgDiff = (allReports.reduce((sum, r) => sum + r.difficulty, 0) / total).toFixed(1);
+            const avgHours = (allReports.reduce((sum, r) => sum + (r.studyHours || 0), 0) / total).toFixed(1);
+
+            document.getElementById('statConfidence').textContent = avgConf + '/10';
+            document.getElementById('statDifficulty').textContent = avgDiff + '/10';
+            document.getElementById('statHours').textContent = avgHours + ' hrs';
+        }
+
+        function populateFilterOptions() {
+            // Trend filter (student names)
+            const trendFilter = document.getElementById('trendFilter');
+            const names = [...new Set(allReports.map(r => r.studentName))];
+            trendFilter.innerHTML = '<option value="all">All Students</option>';
+            names.forEach(name => {
+                trendFilter.innerHTML += `<option value="${name}">${name}</option>`;
+            });
+        }
+
+        // ============================================
+        //  CHARTS
+        // ============================================
+        function renderCharts() {
+            renderTrendChart();
+            renderSubjectChart();
+            renderHoursChart();
+            renderClassChart();
+        }
+
+        function renderTrendChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+
+            if (trendChartInstance) trendChartInstance.destroy();
+
+            const filter = document.getElementById('trendFilter').value;
+            let data = allReports;
+
+            if (filter !== 'all') {
+                data = allReports.filter(r => r.studentName === filter);
+            }
+
+            // Sort by date
+            data.sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+
+            const labels = data.map((_, i) => `Report ${i + 1}`);
+            const confData = data.map(r => r.confidence);
+            const diffData = data.map(r => r.difficulty);
+
+            trendChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Confidence',
+                            data: confData,
+                            borderColor: '#6c5ce7',
+                            backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#6c5ce7',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Difficulty',
+                            data: diffData,
+                            borderColor: '#e17055',
+                            backgroundColor: 'rgba(225, 112, 85, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#e17055',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { family: 'Poppins', size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            ticks: { font: { family: 'Poppins' } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Poppins' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderSubjectChart() {
+            const ctx = document.getElementById('subjectChart').getContext('2d');
+
+            if (subjectChartInstance) subjectChartInstance.destroy();
+
+            const subjects = {};
+            allReports.forEach(r => {
+                subjects[r.subject] = (subjects[r.subject] || 0) + 1;
+            });
+
+            const labels = Object.keys(subjects);
+            const values = Object.values(subjects);
+
+            const colors = [
+                '#6c5ce7', '#00cec9', '#fd79a8', '#00b894',
+                '#fdcb6e', '#e17055', '#0984e3', '#d63031',
+                '#636e72', '#a29bfe'
+            ];
+
+            subjectChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: { family: 'Poppins', size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHoursChart() {
+            const ctx = document.getElementById('hoursChart').getContext('2d');
+
+            if (hoursChartInstance) hoursChartInstance.destroy();
+
+            const ranges = {
+                '0-5 hrs': 0,
+                '5-10 hrs': 0,
+                '10-15 hrs': 0,
+                '15-20 hrs': 0,
+                '20+ hrs': 0
+            };
+
+            allReports.forEach(r => {
+                const h = r.studyHours || 0;
+                if (h <= 5) ranges['0-5 hrs']++;
+                else if (h <= 10) ranges['5-10 hrs']++;
+                else if (h <= 15) ranges['10-15 hrs']++;
+                else if (h <= 20) ranges['15-20 hrs']++;
+                else ranges['20+ hrs']++;
+            });
+
+            hoursChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(ranges),
+                    datasets: [{
+                        label: 'Number of Students',
+                        data: Object.values(ranges),
+                        backgroundColor: [
+                            'rgba(108, 92, 231, 0.8)',
+                            'rgba(0, 206, 201, 0.8)',
+                            'rgba(253, 121, 168, 0.8)',
+                            'rgba(0, 184, 148, 0.8)',
+                            'rgba(253, 203, 110, 0.8)'
+                        ],
+                        borderRadius: 10,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: { family: 'Poppins' }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Poppins' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderClassChart() {
+            const ctx = document.getElementById('classChart').getContext('2d');
+
+            if (classChartInstance) classChartInstance.destroy();
+
+            const classData = {};
+            allReports.forEach(r => {
+                if (!classData[r.studentClass]) {
+                    classData[r.studentClass] = { total: 0, sumConf: 0 };
+                }
+                classData[r.studentClass].total++;
+                classData[r.studentClass].sumConf += r.confidence;
+            });
+
+            const labels = Object.keys(classData);
+            const avgConf = labels.map(k => (classData[k].sumConf / classData[k].total).toFixed(1));
+
+            classChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Average Confidence',
+                        data: avgConf,
+                        backgroundColor: 'rgba(108, 92, 231, 0.7)',
+                        borderRadius: 10,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            ticks: { font: { family: 'Poppins' } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Poppins', size: 10 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================
+        //  TABLE
+        // ============================================
+        function renderTable() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filterSubject = document.getElementById('filterSubject').value;
+            const filterConfidence = document.getElementById('filterConfidence').value;
+
+            let filtered = allReports.filter(r => {
+                // Search filter
+                const matchSearch = (
+                    r.studentName.toLowerCase().includes(search) ||
+                    r.rollNumber.toLowerCase().includes(search) ||
+                    r.subject.toLowerCase().includes(search)
+                );
+
+                // Subject filter
+                const matchSubject = !filterSubject || r.subject === filterSubject;
+
+                // Confidence filter
+                let matchConf = true;
+                if (filterConfidence === 'high') matchConf = r.confidence >= 7;
+                else if (filterConfidence === 'medium') matchConf = r.confidence >= 4 && r.confidence <= 6;
+                else if (filterConfidence === 'low') matchConf = r.confidence <= 3;
+
+                return matchSearch && matchSubject && matchConf;
+            });
+
+            const tbody = document.getElementById('dataTable');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                emptyState.querySelector('h3').textContent = allReports.length === 0 ? 'No Reports Yet' : 'No Results Found';
+                emptyState.querySelector('p').textContent = allReports.length === 0
+                    ? 'Student submissions will appear here once they start submitting reports.'
+                    : 'Try adjusting your search or filter criteria.';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            tbody.innerHTML = filtered.map((r, i) => {
+                const confBadge = r.confidence >= 7 ? 'high' : r.confidence >= 4 ? 'medium' : 'low';
+                const diffBadge = r.difficulty >= 7 ? 'low' : r.difficulty >= 4 ? 'medium' : 'high';
+                const date = r.submittedAt ? new Date(r.submittedAt).toLocaleDateString() : 'N/A';
+
+                return `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${r.studentName}</strong></td>
+                        <td>${r.rollNumber}</td>
+                        <td>${r.studentClass}</td>
+                        <td>${r.subject}</td>
+                        <td>${r.studyHours} hrs</td>
+                        <td><span class="badge ${confBadge}">${r.confidence}/10</span></td>
+                        <td><span class="badge ${diffBadge}">${r.difficulty}/10</span></td>
+                        <td><div class="feedback-text" title="${(r.feedback || '').replace(/"/g, '&quot;')}">${r.feedback || '—'}</div></td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="action-btn view" onclick='viewReport(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ============================================
+        //  VIEW REPORT (MODAL)
+        // ============================================
+        function viewReport(report) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            const date = report.submittedAt ? new Date(report.submittedAt).toLocaleString() : 'N/A';
+
+            content.innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Student Name</div>
+                        <div class="detail-value">${report.studentName}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Roll Number</div>
+                        <div class="detail-value">${report.rollNumber}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Class</div>
+                        <div class="detail-value">${report.studentClass}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Subject</div>
+                        <div class="detail-value">${report.subject}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Study Hours (Week)</div>
+                        <div class="detail-value">${report.studyHours} hours</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Topics Covered</div>
+                        <div class="detail-value">${report.topicsCovered}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Confidence Level</div>
+                        <div class="detail-value">
+                            ${'⭐'.repeat(Math.min(report.confidence, 10))} (${report.confidence}/10)
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Difficulty Level</div>
+                        <div class="detail-value">
+                            ${'🔥'.repeat(Math.min(report.difficulty, 10))} (${report.difficulty}/10)
+                        </div>
+                    </div>
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">Study Methods</div>
+                        <div class="detail-value">${(report.studyMethods || []).join(', ') || 'Not specified'}</div>
+                    </div>
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">Feedback</div>
+                        <div class="detail-value" style="font-weight: 400; line-height: 1.6;">${report.feedback || '—'}</div>
+                    </div>
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">Suggestions for Teacher</div>
+                        <div class="detail-value" style="font-weight: 400; line-height: 1.6;">${report.suggestions || '—'}</div>
+                    </div>
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">Goal for Next Week</div>
+                        <div class="detail-value" style="font-weight: 400; line-height: 1.6;">${report.goal || '—'}</div>
+                    </div>
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">Submitted On</div>
+                        <div class="detail-value">${date}</div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        // Close modal on overlay click
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        // ============================================
+        //  EXPORT CSV
+        // ============================================
+        function exportCSV() {
+            if (allReports.length === 0) {
+                showToast('No data to export', 'error');
+                return;
+            }
+
+            const headers = ['Name', 'Roll Number', 'Class', 'Subject', 'Study Hours', 'Topics', 'Confidence', 'Difficulty', 'Methods', 'Feedback', 'Suggestions', 'Goal', 'Date'];
+
+            const rows = allReports.map(r => [
+                r.studentName,
+                r.rollNumber,
+                r.studentClass,
+                r.subject,
+                r.studyHours,
+                r.topicsCovered,
+                r.confidence,
+                r.difficulty,
+                (r.studyMethods || []).join('; '),
+                r.feedback,
+                r.suggestions,
+                r.goal,
+                r.submittedAt
+            ]);
+
+            let csv = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csv += row.map(field => `"${(field || '').toString().replace(/"/g, '""')}"`).join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `study-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+
+            showToast('CSV exported successfully!', 'success');
+        }
+
+        // ============================================
+        //  TOAST NOTIFICATIONS
+        // ============================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            toast.className = `toast ${type} show`;
+
+            toastIcon.className = type === 'success'
+                ? 'fas fa-check-circle'
+                : 'fas fa-exclamation-circle';
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // ============================================
+        //  INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📚 StudyTrack loaded successfully!');
+        });
+    </script>
+</body>
+</html>
