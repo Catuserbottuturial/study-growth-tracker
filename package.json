@@ -1,0 +1,8 @@
+{
+  "name": "study-growth-tracker",
+  "version": "1.0.0",
+  "description": "Study Growth & Feedback Tracker",
+  "dependencies": {
+    "mongodb": "^6.2.0"
+  }
+}
