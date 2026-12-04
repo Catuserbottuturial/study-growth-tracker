@@ -1,8 +1,8 @@
 {
-  "name": "study-growth-tracker",
-  "version": "1.0.0",
-  "description": "Study Growth & Feedback Tracker",
+  "name": "studytrack",
+  "version": "3.0.0",
+  "description": "StudyTrack - Institute-based Study Growth Platform",
   "dependencies": {
-    "mongodb": "^6.2.0"
+    "mongodb": "^6.3.0"
   }
 }
